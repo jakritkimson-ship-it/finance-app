@@ -592,7 +592,14 @@ let accEditingId = null;
 // Firebase (works on any device once signed in with the same Google account).
 // Paste the config from Firebase console → Project settings → Your apps → Web app. It is not a secret;
 // access is protected by Firestore rules (see README). Leave null to keep data on this device only.
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB-OYTZ459SC9HHxEpCUqzljCBqAwrS2Dc",
+  authDomain: "finance-app-16538.firebaseapp.com",
+  projectId: "finance-app-16538",
+  storageBucket: "finance-app-16538.firebasestorage.app",
+  messagingSenderId: "370047497764",
+  appId: "1:370047497764:web:bf87b0b50d3d0de1bc0ab1",
+};
 const FIREBASE_VERSION = "13.5.0";
 let cloud = null, downloads = null, fb = null;
 function setStatus(text, cls) { const s = $("syncStatus"); s.textContent = "● " + text; s.className = "muted " + (cls || ""); }
