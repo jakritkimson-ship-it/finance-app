@@ -63,6 +63,36 @@ state = {
 
 ---
 
+## ซิงก์ข้ามเครื่อง (Firebase)
+
+ข้อมูลเก็บใน localStorage เสมอ ถ้าใส่ `FIREBASE_CONFIG` ใน `index.html` (ค่าจาก Firebase console → Project settings → Your apps → Web app; ไม่ใช่ความลับ) จะมีปุ่ม "เข้าสู่ระบบด้วย Google" ในแท็บบัญชี ทุกเครื่องที่เข้าบัญชีเดียวกันจะเห็นข้อมูลเดียวกันแบบเรียลไทม์ และใช้ออฟไลน์ได้ (Firestore local cache)
+
+- โหลด SDK แบบ ES module จาก `https://www.gstatic.com/firebasejs/<FIREBASE_VERSION>/` (ไม่มี build step)
+- ข้อมูลอยู่ในเอกสารเดียว `users/{uid}` = `{ days, accounts, ai, budgets, updatedAt }` (`tx` เก่าไม่อัปขึ้น)
+- เข้าสู่ระบบครั้งแรก: ถ้ายังไม่มีเอกสาร อัปข้อมูลในเครื่องขึ้นไป; ถ้ามีแล้ว เพิ่มเฉพาะวันที่ในเครื่องที่ออนไลน์ยังไม่มี; แอปจะไม่เขียนขึ้นจนกว่าจะได้สำเนาจากเซิร์ฟเวอร์แล้ว
+- ตั้งค่าใน Firebase: Authentication → Google (เปิด) และเพิ่มโดเมนเว็บใน Authorized domains; Firestore Database (production mode) แล้วใช้ Rules นี้:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+## ติดตั้งบนมือถือ / ใช้ออฟไลน์
+
+มี `manifest.webmanifest` + `sw.js` (service worker: โหลดใหม่เมื่อออนไลน์ ใช้ cache เมื่อออฟไลน์) จึง "เพิ่มลงหน้าจอโฮม" ได้ทั้ง iPhone (Safari → แชร์ → เพิ่มไปยังหน้าจอโฮม) และ Android (Chrome → ติดตั้งแอป) เมื่อแก้ไฟล์ที่ cache ไว้ ให้เปลี่ยน `CACHE` ใน `sw.js`
+
+## อ่านฟอร์มเขียนมือ (รูป / PDF)
+
+แท็บฟอร์มยอด → "พิมพ์ฟอร์ม" (A4 คอลัมน์ตามบัญชี) → "อัปโหลดรูป / PDF" ส่งไฟล์ให้ Gemini (`generateContent`, `responseMimeType: application/json`) ด้วย key ของผู้ใช้ในแท็บ AI แล้วแสดงตารางให้ตรวจแก้ก่อนบันทึก แถวที่ช่อง "รวม" ไม่ตรงกับผลบวก หรือ AI ไม่แน่ใจ จะเป็นสีแดง รูปถูกย่อเหลือด้านยาว 2400px ก่อนส่ง
+
+---
+
 ## ส่วนที่ต้องเปลี่ยนเมื่อย้ายออกจาก Claude
 
 แอปนี้ทำงานได้ 2 โหมด:
@@ -95,12 +125,9 @@ state = {
 
 ## ไอเดียพัฒนาต่อ
 
-- ทำเป็น PWA (manifest + service worker) ติดตั้งบนมือถือ ใช้ออฟไลน์ได้
 - ช่อง "เงินที่หยิบออกไปใช้ส่วนตัว / เติมทุน" ต่อวัน เพื่อไม่ให้ยอดเพิ่ม/ลดของร้านเพี้ยน
-- ถ่ายรูปฟอร์มที่เขียนด้วยมือแล้วให้ AI อ่านตัวเลขให้
 - นำเข้า statement ธนาคาร (CSV) เป็นยอดสิ้นวันของบัญชีธนาคาร
 - รายงานรายสัปดาห์ / รายปี
-- ต่อ Firebase ให้ซิงก์ข้ามเครื่อง
 
 ---
 
